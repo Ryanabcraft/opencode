@@ -1,0 +1,146 @@
+/* Codex skin: paleta e medidas extraidas do app Codex (Microsoft Store).
+   As faces ficam em src/index.css, que e o unico lugar onde o app declara fontes. */
+
+:root {
+  color-scheme: dark !important;
+
+  --font-family-text: "OpenAI Sans", "Inter", system-ui, sans-serif !important;
+
+  --v2-background-bg-deep: #1c1c1c !important;
+  --v2-background-bg-base: #181818 !important;
+  --v2-background-bg-layer-01: #1e1e1e !important;
+  --v2-background-bg-layer-02: #242424 !important;
+  --v2-background-bg-layer-03: #2a2a2a !important;
+  --v2-background-bg-layer-04: #333333 !important;
+  --v2-background-bg-inverse: #f2f2f2 !important;
+  --v2-background-bg-contrast: #efefef !important;
+  --v2-background-bg-accent: #e25507 !important;
+  --v2-background-bg-button-neutral: #2a2a2a !important;
+  --v2-background-bg-icon-button-contrast: #efefef !important;
+
+  --v2-text-text-base: #ececec !important;
+  --v2-text-text-muted: #a3a3a3 !important;
+  --v2-text-text-faint: #6f6f6f !important;
+  --v2-text-text-accent: #e25507 !important;
+  --v2-text-text-accent-hover: #ff6a13 !important;
+  --v2-text-text-contrast: #0b0b0b !important;
+  --v2-text-text-inverse: #0b0b0b !important;
+  --v2-text-text-code-accent: #63a8f8 !important;
+  --v2-text-text-code-path: #63a8f8 !important;
+
+  --v2-icon-icon-base: #b4b4b4 !important;
+  --v2-icon-icon-muted: #8d8d8d !important;
+  --v2-icon-icon-faint: #6b6b6b !important;
+  --v2-icon-icon-accent: #e25507 !important;
+  --v2-icon-icon-accent-hover: #ff6a13 !important;
+  --v2-icon-icon-contrast: #0b0b0b !important;
+  --v2-icon-icon-inverse: #f2f2f2 !important;
+
+  --v2-border-border-base: #2e2e2e !important;
+  --v2-border-border-muted: #262626 !important;
+  --v2-border-border-strong: #3a3a3a !important;
+  --v2-border-border-focus: #63a8f8 !important;
+  --v2-border-border-inverse: #3a3a3a !important;
+
+  --v2-state-bg-danger: #3a1d1d !important;
+  --v2-state-border-danger: #5a2a2a !important;
+  --v2-state-bg-warning: #3a2f1a !important;
+  --v2-state-border-warning: #5a4626 !important;
+  --v2-state-bg-success: #1c3324 !important;
+  --v2-state-border-success: #2b4a34 !important;
+  --v2-state-bg-info: #1c2a3a !important;
+  --v2-state-border-info: #2b405a !important;
+}
+
+/* a mesma paleta nos tokens de componente (--color-v2-*) */
+:root {
+  --color-v2-background-bg-deep: #1c1c1c !important;
+  --color-v2-background-bg-base: #181818 !important;
+  --color-v2-background-bg-layer-01: #1e1e1e !important;
+  --color-v2-background-bg-layer-02: #242424 !important;
+  --color-v2-background-bg-layer-03: #2a2a2a !important;
+  --color-v2-background-bg-layer-04: #333333 !important;
+  --color-v2-background-bg-inverse: #f2f2f2 !important;
+  --color-v2-background-bg-accent: #e25507 !important;
+  --color-v2-text-text-base: #ececec !important;
+  --color-v2-text-text-muted: #a3a3a3 !important;
+  --color-v2-text-text-faint: #6f6f6f !important;
+  --color-v2-text-text-accent: #e25507 !important;
+  --color-v2-text-text-accent-hover: #ff6a13 !important;
+  --color-v2-text-text-contrast: #0b0b0b !important;
+  --color-v2-icon-icon-base: #b4b4b4 !important;
+  --color-v2-icon-icon-muted: #8d8d8d !important;
+  --color-v2-icon-icon-faint: #6b6b6b !important;
+  --color-v2-icon-icon-accent: #e25507 !important;
+  --color-v2-border-border-base: #2e2e2e !important;
+  --color-v2-border-border-muted: #262626 !important;
+  --color-v2-border-border-strong: #3a3a3a !important;
+  --color-v2-border-border-focus: #63a8f8 !important;
+}
+
+html { background-color: #1c1c1c !important; }
+
+body::selection { background: rgba(226, 85, 7, .32); }
+
+/* barras de rolagem no tom do Codex */
+* {
+  scrollbar-color: #4a4a4a transparent;
+}
+
+/* o titulo/marca do app usa o logo do Codex */
+.codex-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  letter-spacing: -0.2px;
+}
+.codex-mark svg { width: 18px; height: 18px; color: #ececec; }
+/* --- Tela nova sessao: marca, titulo e composer com as medidas do Codex --- */
+
+/* A marca do Codex (48x48 no original) no lugar do wordmark do opencode. */
+[data-slot="wordmark-box"] {
+  width: 48px !important;
+  height: 48px !important;
+  aspect-ratio: auto !important;
+  margin-inline: auto !important;
+  background-color: #ececec;
+  -webkit-mask: url("../assets/codex/codex-mark.svg") center / contain no-repeat;
+  mask: url("../assets/codex/codex-mark.svg") center / contain no-repeat;
+}
+[data-slot="wordmark-box"] > * { display: none !important; }
+
+/* Titulo do estado vazio (29px, -1.05px no original). Texto retirado da
+   propria localizacao pt-BR do app Codex (chave 509). */
+
+/* O titulo fica no wrapper porque a marca usa mask (que recorta os filhos). */
+div:has(> [data-slot="wordmark-box"]) { position: relative; margin-bottom: 86px; }
+div:has(> [data-slot="wordmark-box"])::after {
+  content: "O que você gostaria de criar?";
+  position: absolute;
+  top: calc(100% + 20px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  color: #ececec;
+  font-size: 29px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -1.05px;
+  pointer-events: none;
+}
+
+/* Composer: 736px de largura, raio 26, borda #3a3a3a. */
+form.group\/composer {
+  max-width: 736px !important;
+  margin-inline: auto !important;
+  border-radius: 26px !important;
+  background-color: #363636 !important;
+  box-shadow: 0 0 0 1px #3a3a3a, 0 10px 30px rgba(0, 0, 0, .35) !important;
+}
+/* a barra de modelo/agente ganha o tom do chrome do Codex */
+form.group\/composer > div.flex.h-11 {
+  background-color: #282828;
+  border-radius: 0 0 26px 26px;
+  margin-top: 2px;
+}

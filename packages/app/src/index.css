@@ -579,3 +579,11 @@
     padding-block: 0;
   }
 }
+/* OpenAI Sans, a face do Codex. Vem do pacote do app (assets/codex) para a casca
+   ficar identica ao original; entra aqui porque este arquivo e o unico lugar onde
+   o app declara @font-face. */
+@font-face { font-family: "OpenAI Sans"; src: url("./assets/codex/OpenAISans-Regular.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "OpenAI Sans"; src: url("./assets/codex/OpenAISans-Medium.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "OpenAI Sans"; src: url("./assets/codex/OpenAISans-Semibold.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }
+
+@import "./codex/codex.css";
