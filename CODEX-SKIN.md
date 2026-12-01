@@ -34,14 +34,19 @@ partir da mesma paleta para quem quiser só o tema, sem a casca.
 
 ## Rodar
 
+Na raiz do projeto (fora deste repositório) existe um `start.bat` que faz tudo:
+libera as portas, sobe o backend na 4096, o app na 4444, imprime a senha e abre o
+navegador.
+
 ```bash
 bun install
 bun dev serve --port 4096        # backend, na raiz
 cd packages/app && bun dev -- --port 4444   # app, aponta para 4096
 ```
 
-Abra `http://localhost:4444` e conecte no servidor com a senha que o backend
-imprime no boot.
+Abra `http://localhost:4444` e conecte em `http://127.0.0.1:4096` com a senha
+`codex` (o `start.bat` fixa a senha em `OPENCODE_SERVER_PASSWORD`; sem ele o
+backend sorteia uma e imprime no boot).
 
 ## O que continua sendo opencode
 
