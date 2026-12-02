@@ -41,6 +41,7 @@ export const dict = {
 "home.start.send": "Enviar",
 "home.start.noProjects": "Nenhum projeto",
 "codex.sidebar.brand": "Codex",
+"codex.sidebar.switchProject": "Alternar projeto",
 "codex.sidebar.notifications": "Notificações",
 "codex.rail.home": "Início",
 "codex.rail.chats": "Conversas",

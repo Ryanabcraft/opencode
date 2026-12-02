@@ -1,6 +1,9 @@
-import { createEffect, createMemo, createSignal, Match, on, onCleanup, Show, Switch, untrack } from "solid-js"
+import { createEffect, createMemo, createSignal, For, Match, on, onCleanup, Show, Switch, untrack } from "solid-js"
 import { Portal } from "solid-js/web"
-import { useLocation } from "@solidjs/router"
+import { useLocation, useNavigate } from "@solidjs/router"
+import { Menu } from "@opencode/ui/menu"
+import { MenuScroll } from "@opencode/ui/menu-scroll"
+import { displayName } from "@opencode/ui/project-avatar"
 import { uuid } from "@opencode/util/uuid"
 import { useDialog } from "@opencode/ui/context/dialog"
 import { IconButton } from "@opencode/ui/icon-button"
@@ -86,7 +89,7 @@ const mobileTopClearance = "max(8px, min(16px, env(safe-area-inset-top, 0px) * 1
 function SidebarAction(props: {
   action: string
   icon: string
- codexIcon?: CodexIconName
+  codexIcon?: CodexIconName
   label: string
   keybind: string[]
   pressed?: boolean
@@ -443,7 +446,7 @@ export function Titlebar(props: { verticalTabs?: { mount?: HTMLElement } }) {
               >
                 <SidebarAction
                   action="vertical-tabs-home"
- codexIcon="home"
+                  codexIcon="home"
                   icon="sessions-stack"
                   label={homeLabel()}
                   keybind={command.keybindParts("home.toggle")}
@@ -481,7 +484,7 @@ export function Titlebar(props: { verticalTabs?: { mount?: HTMLElement } }) {
               >
                 <SidebarAction
                   action="vertical-tabs-search"
- codexIcon="search"
+                  codexIcon="search"
                   icon="magnifying-glass"
                   label={language.t("command.session.search")}
                   keybind={command.keybindParts("sessions.search")}
@@ -494,38 +497,98 @@ export function Titlebar(props: { verticalTabs?: { mount?: HTMLElement } }) {
               <RecentlyClosedTabsMenu vertical onNewTab={openNewTab} keybind={command.keybindParts("tab.new")} />
             )
 
-            const codexSidebarHeader = () => (
- <div data-slot="codex-sidebar-top" class="flex min-w-0 flex-1 items-center gap-2">
- <div data-slot="codex-sidebar-brand">
- <span>{language.t("codex.sidebar.brand")}</span>
- <CodexIcon name="chevronDown" size={14} />
- </div>
- <div data-slot="codex-sidebar-actions">
- <Tooltip placement="bottom" value={language.t("codex.sidebar.notifications")}>
- <button
- type="button"
- data-slot="codex-sidebar-action"
- aria-label={language.t("codex.sidebar.notifications")}
- aria-disabled="true"
- >
- <CodexIcon name="bell" size={18} />
- </button>
- </Tooltip>
- <Tooltip placement="bottom" value={language.t("command.session.search")}>
- <button
- type="button"
- data-slot="codex-sidebar-action"
- aria-label={language.t("command.session.search")}
- onClick={() => command.trigger("sessions.search")}
- >
- <CodexIcon name="search" size={18} />
- </button>
- </Tooltip>
- </div>
- </div>
-)
+            const brandProjects = createMemo(() =>
+              global.servers.list().flatMap((connection) => {
+                const server = ServerConnection.key(connection)
+                const projects = global.serverCtx(server)?.projects
+                if (!projects) return []
+                return projects.list().map((project) => ({
+                  server,
+                  directory: project.worktree,
+                  label: displayName(project),
+                }))
+              }),
+            )
 
-const automationsButton = (vertical = false) => (
+            const brandKey = (item: { server: ServerConnection.Key; directory: string }) =>
+              JSON.stringify([item.server, item.directory])
+
+            const currentBrandProject = () => {
+              const selection = layout.home.selection()
+              return brandProjects().find(
+                (item) => item.server === selection.server && item.directory === selection.directory,
+              )
+            }
+
+            const navigate = useNavigate()
+
+            const chooseBrandProject = (key: string) => {
+              const next = brandProjects().find((item) => brandKey(item) === key)
+              if (!next) return
+              layout.home.setSelection({ server: next.server, directory: next.directory })
+              navigate("/")
+            }
+
+            const codexSidebarHeader = () => (
+              <div data-slot="codex-sidebar-top" class="flex min-w-0 flex-1 items-center gap-2">
+                <Menu gutter={6} modal={false} placement="bottom-start">
+                  <Menu.Trigger
+                    as="button"
+                    type="button"
+                    data-slot="codex-sidebar-brand"
+                    aria-label={language.t("codex.sidebar.switchProject")}
+                    disabled={brandProjects().length === 0}
+                  >
+                    <span>{language.t("codex.sidebar.brand")}</span>
+                    <CodexIcon name="chevronDown" size={14} />
+                  </Menu.Trigger>
+                  <Menu.Portal>
+                    <Menu.Content class="codex-popover">
+                      <div data-slot="codex-popover-heading">{language.t("codex.composer.project")}</div>
+                      <MenuScroll class="max-h-[min(18rem,40dvh)]" viewportClass="p-0.5">
+                        <Menu.RadioGroup
+                          value={currentBrandProject() ? brandKey(currentBrandProject()!) : ""}
+                          onChange={chooseBrandProject}
+                        >
+                          <For each={brandProjects()}>
+                            {(item) => (
+                              <Menu.RadioItem value={brandKey(item)} closeOnSelect>
+                                <CodexIcon name="folder" size={16} />
+                                <span data-slot="codex-home-chip-label">{item.label}</span>
+                              </Menu.RadioItem>
+                            )}
+                          </For>
+                        </Menu.RadioGroup>
+                      </MenuScroll>
+                    </Menu.Content>
+                  </Menu.Portal>
+                </Menu>
+                <div data-slot="codex-sidebar-actions">
+                  <Tooltip placement="bottom" value={language.t("codex.sidebar.notifications")}>
+                    <button
+                      type="button"
+                      data-slot="codex-sidebar-action"
+                      aria-label={language.t("codex.sidebar.notifications")}
+                      aria-disabled="true"
+                    >
+                      <CodexIcon name="bell" size={18} />
+                    </button>
+                  </Tooltip>
+                  <Tooltip placement="bottom" value={language.t("command.session.search")}>
+                    <button
+                      type="button"
+                      data-slot="codex-sidebar-action"
+                      aria-label={language.t("command.session.search")}
+                      onClick={() => command.trigger("sessions.search")}
+                    >
+                      <CodexIcon name="search" size={18} />
+                    </button>
+                  </Tooltip>
+                </div>
+              </div>
+            )
+
+            const automationsButton = (vertical = false) => (
               <Show
                 when={vertical}
                 fallback={
@@ -1052,17 +1115,17 @@ const automationsButton = (vertical = false) => (
                                           </div>
                                         </Show>
                                         {codexSidebarHeader()}
-<SidebarToggle handoff="out" />
+                                        <SidebarToggle handoff="out" />
                                       </div>
                                     </Show>
                                     <div data-slot="codex-sidebar-nav" class="flex w-full shrink-0 flex-col gap-px">
- {homeButton(true)}
- {searchButton(true)}
- {automationsButton(true)}
- {newSessionButton()}
-</div>
+                                      {homeButton(true)}
+                                      {searchButton(true)}
+                                      {automationsButton(true)}
+                                      {newSessionButton()}
+                                    </div>
 
-<Show
+                                    <Show
                                       when={isGroupedSidebarList()}
                                       fallback={<div class="h-4 w-full shrink-0" aria-hidden="true" />}
                                     >

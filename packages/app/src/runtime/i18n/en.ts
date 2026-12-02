@@ -722,6 +722,7 @@ export const dict = {
 "home.start.send": "Send",
 "home.start.noProjects": "No project",
 "codex.sidebar.brand": "Codex",
+"codex.sidebar.switchProject": "Switch project",
 "codex.sidebar.notifications": "Notifications",
 "codex.rail.home": "Home",
 "codex.rail.chats": "Chats",

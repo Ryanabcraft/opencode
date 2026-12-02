@@ -561,12 +561,24 @@ export const { use: useTabs, provider: TabsProvider } = createSimpleContext({
 
         return range
       },
+      takeDraftAutoSend(draftID: string) {
+        const tab = store.find((item) => item.type === "draft" && item.draftID === draftID)
+
+        if (!tab) return false
+        const box = memory.get<{ pending?: boolean }>(tabKey(tab), "auto-send")
+        const pending = box?.pending === true
+
+        if (box) box.pending = false
+
+        return pending
+      },
+
       /** Opens a draft tab; pass `draftID` to know it before the draft opens. */
       async newDraft(
         draft: Omit<DraftTab, "type" | "draftID"> & { draftID?: string },
         prompt?: string,
         model?: PromptModel,
-        options?: { selection?: { start: number; end: number } },
+        options?: { selection?: { start: number; end: number }; autoSend?: boolean },
       ) {
         const draftID = draft.draftID ?? uuid()
         const tab = { ...draft, type: "draft" as const, draftID }
@@ -575,6 +587,8 @@ export const { use: useTabs, provider: TabsProvider } = createSimpleContext({
         if (options?.selection) {
           memory.ensure(tabKey(tab), "initial-selection", () => ({ range: options.selection }))
         }
+
+        if (options?.autoSend) memory.ensure(tabKey(tab), "auto-send", () => ({ pending: true }))
 
         await startTransition(() => {
           preview.clear()

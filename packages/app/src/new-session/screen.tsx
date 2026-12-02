@@ -90,6 +90,9 @@ export default function NewSessionPage(props: { draftId: string }) {
       }
 
       model.restoreFocus()
+
+      // A send from Home carries its text here and continues without a second Enter.
+      if (tabs.takeDraftAutoSend(props.draftId)) model.submit()
     }),
   )
   createEffect(() => {

@@ -349,6 +349,11 @@ form.group\/composer > div.flex.h-11 {
   gap: 2px;
 }
 [data-slot="codex-sidebar-brand"] {
+ appearance: none;
+ background: transparent;
+ border: 0;
+ cursor: pointer;
+ text-align: start;
   display: flex;
   align-items: center;
   gap: 5px;
@@ -361,6 +366,15 @@ form.group\/composer > div.flex.h-11 {
   letter-spacing: -0.5px;
   white-space: nowrap;
 }
+[data-slot="codex-sidebar-brand"]:hover { color: #ffffff; }
+[data-slot="codex-sidebar-brand"]:hover svg { color: #c9c9c9; }
+[data-slot="codex-sidebar-brand"]:focus-visible {
+ outline: 2px solid #63a8f8;
+ outline-offset: 2px;
+ border-radius: 6px;
+}
+[data-slot="codex-sidebar-brand"]:disabled { cursor: default; opacity: .7; }
+
 [data-slot="codex-sidebar-brand"] svg {
   width: 15px;
   height: 15px;
@@ -735,4 +749,55 @@ form.group\/composer > div.flex.h-11 {
 [data-slot="codex-sidebar-brand"] svg,
 [data-slot="codex-home-chip"] svg {
   flex: none;
+}
+
+/* ---- composer dentro da sessao: corpo, barra, chips e enviar do Codex ---- */
+[data-component="composer"] {
+ background-color: #363636 !important;
+ border-radius: 26px !important;
+ box-shadow: 0 0 0 1px #3a3a3a, 0 10px 30px rgba(0, 0, 0, .35) !important;
+}
+[data-component="composer"] > div.flex.h-11 {
+ background-color: #282828 !important;
+ border-radius: 0 0 26px 26px !important;
+}
+[data-component="composer"] [data-slot="composer-controls"] button,
+[data-component="composer"] [data-slot="composer-controls"] button span,
+[data-component="composer"] [data-slot="composer-controls"] button bdi {
+ color: #d1d1d1 !important;
+}
+[data-component="composer"] [data-slot="composer-controls"] button:hover,
+[data-component="composer"] [data-slot="composer-controls"] button[data-expanded],
+[data-component="composer"] [data-slot="composer-controls"] button[data-state="pressed"] {
+ background: rgba(255, 255, 255, .07) !important;
+}
+[data-component="composer"] [data-slot="composer-controls"] button:hover span,
+[data-component="composer"] [data-slot="composer-controls"] button:hover bdi,
+[data-component="composer"] [data-slot="composer-controls"] button[data-expanded] span,
+[data-component="composer"] [data-slot="composer-controls"] button[data-expanded] bdi {
+ color: #ffffff !important;
+}
+[data-component="composer"] [data-action="composer-submit"] {
+ width: 28px !important;
+ height: 28px !important;
+ border-radius: 50% !important;
+ background-color: #314e7d !important;
+ background-image: none !important;
+ color: #ffffff !important;
+ box-shadow: none !important;
+ opacity: 1;
+}
+[data-component="composer"] [data-action="composer-submit"]:hover:not(:disabled) {
+ background-color: #3b5f97 !important;
+ background-image: none !important;
+}
+[data-component="composer"] [data-action="composer-submit"]:disabled {
+ background-color: #314e7d !important;
+ background-image: none !important;
+ opacity: .45;
+}
+[data-component="composer"] [data-action="composer-submit"] svg {
+ width: 16px;
+ height: 16px;
+ color: #ffffff !important;
 }

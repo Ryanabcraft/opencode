@@ -43,27 +43,43 @@ export function CodexHome() {
       const server = ServerConnection.key(connection)
       const projects = global.serverCtx(server)?.projects
       if (!projects) return []
-      return projects.list().map((project): CodexHomeTarget => ({
-        server,
-        directory: project.worktree,
-        label: displayName(project),
-      }))
+      return projects.list().map(
+        (project): CodexHomeTarget => ({
+          server,
+          directory: project.worktree,
+          label: displayName(project),
+        }),
+      )
     }),
   )
 
-  const target = createMemo(() => {
-    const chosen = state.target
-    if (chosen) {
-      const match = targets().find((item) => item.server === chosen.server && item.directory === chosen.directory)
-      if (match) return match
-    }
+  const sameTarget = (a: { server?: string; directory?: string }, b: { server?: string; directory?: string }) =>
+    a.server === b.server && a.directory === b.directory
+
+  // One chosen project drives the chip, the catalog and the Session this screen starts. The persisted
+  // selection is the starting point; after that the explicit choice wins until another surface changes it.
+  createEffect(() => {
+    const list = targets()
     const selection = layout.home.selection()
-    return (
-      targets().find((item) => item.server === selection.server && item.directory === selection.directory) ??
-      targets().find((item) => item.server === selection.server) ??
-      targets()[0]
-    )
+    const selected = list.find((item) => sameTarget(item, selection))
+
+    if (selected && (!state.target || !sameTarget(selected, state.target))) {
+      setState("target", selected)
+
+      return
+    }
+
+    const chosen = state.target
+    if (chosen && list.some((item) => sameTarget(item, chosen))) return
+
+    const next = selected ?? list.find((item) => item.server === selection.server) ?? list[0]
+    if (!next) return
+
+    setState("target", next)
+    if (!selected) layout.home.setSelection({ server: next.server, directory: next.directory })
   })
+
+  const target = () => state.target
 
   const choose = (next: CodexHomeTarget) => {
     setState("target", next)
@@ -74,10 +90,10 @@ export function CodexHome() {
   // in step with the providers that project can actually reach.
   createEffect(() => {
     const project = target()
-const context = project && global.serverCtx(project.server)
-if (!project || !context || context.sdk.connection.status() !== "connected") return
-const data = context.data
-const ref = { directory: project.directory }
+    const context = project && global.serverCtx(project.server)
+    if (!project || !context || context.sdk.connection.status() !== "connected") return
+    const data = context.data
+    const ref = { directory: project.directory }
     void Promise.all([data.location.provider.sync(ref), data.location.model.sync(ref)]).catch(() => undefined)
   })
 
@@ -153,11 +169,9 @@ const ref = { directory: project.directory }
     const timer = setTimeout(() => {
       setState("text", "")
       void tabs
-        .newDraft(
-          { server: request.target.server, directory: request.target.directory },
-          request.text,
-          request.model,
-        )
+        .newDraft({ server: request.target.server, directory: request.target.directory }, request.text, request.model, {
+          autoSend: true,
+        })
         .catch(() => {
           setState("text", request.text)
           dispatch({ type: "settled" })
@@ -232,7 +246,7 @@ const ref = { directory: project.directory }
                       >
                         <For each={targets()}>
                           {(item) => (
-                            <Menu.RadioItem value={targetKey(item)}>
+                            <Menu.RadioItem value={targetKey(item)} closeOnSelect>
                               <CodexIcon name="folder" size={16} />
                               <span data-slot="codex-home-chip-label">{item.label}</span>
                             </Menu.RadioItem>
@@ -275,7 +289,10 @@ const ref = { directory: project.directory }
                               </Show>
                               <For each={group.models}>
                                 {(model) => (
-                                  <Menu.RadioItem value={modelKey({ providerID: group.id, modelID: model.id })}>
+                                  <Menu.RadioItem
+                                    value={modelKey({ providerID: group.id, modelID: model.id })}
+                                    closeOnSelect
+                                  >
                                     {model.name}
                                   </Menu.RadioItem>
                                 )}
