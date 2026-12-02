@@ -38,8 +38,9 @@ import { sessionTabTitle } from "./tab-title"
 import { SessionTabAvatarView } from "@/shell/layout/session-tab-avatar"
 import { useSessionTabAvatarState } from "@/shell/layout/project-avatar-state"
 import { ActivityRing } from "@opencode/ui/activity-ring"
+import { CodexIcon, type CodexIconName } from "@/codex/icons"
 import { RecentlyClosedTabsMenu } from "./recently-closed-tabs-menu"
-import { useSettingsCommand, useSettingsDialog } from "@/settings/command"
+import { useSettingsDialog } from "@/settings/command"
 import { TitlebarItems, useTitlebarItems } from "@/runtime/plugin/titlebar-items"
 import { createRouteTabSync } from "./route-sync"
 import { createAutoTabSections } from "./auto-tab-sections"
@@ -85,6 +86,7 @@ const mobileTopClearance = "max(8px, min(16px, env(safe-area-inset-top, 0px) * 1
 function SidebarAction(props: {
   action: string
   icon: string
+ codexIcon?: CodexIconName
   label: string
   keybind: string[]
   pressed?: boolean
@@ -103,7 +105,7 @@ function SidebarAction(props: {
       aria-current={props.current ? "page" : undefined}
       onClick={props.onClick}
     >
-      <Icon name={props.icon} class="shrink-0" />
+      {props.codexIcon ? <CodexIcon name={props.codexIcon} size={17} /> : <Icon name={props.icon} class="shrink-0" />}
       <span class="min-w-0 truncate">{props.label}</span>
       <Show when={props.keybind.length > 0}>
         <div class="ms-auto hidden shrink-0 group-hover:block group-focus-visible:block" aria-hidden="true">
@@ -441,6 +443,7 @@ export function Titlebar(props: { verticalTabs?: { mount?: HTMLElement } }) {
               >
                 <SidebarAction
                   action="vertical-tabs-home"
+ codexIcon="home"
                   icon="sessions-stack"
                   label={homeLabel()}
                   keybind={command.keybindParts("home.toggle")}
@@ -478,6 +481,7 @@ export function Titlebar(props: { verticalTabs?: { mount?: HTMLElement } }) {
               >
                 <SidebarAction
                   action="vertical-tabs-search"
+ codexIcon="search"
                   icon="magnifying-glass"
                   label={language.t("command.session.search")}
                   keybind={command.keybindParts("sessions.search")}
@@ -490,28 +494,38 @@ export function Titlebar(props: { verticalTabs?: { mount?: HTMLElement } }) {
               <RecentlyClosedTabsMenu vertical onNewTab={openNewTab} keybind={command.keybindParts("tab.new")} />
             )
 
-            const settingsButton = () => {
-              const show = useSettingsCommand()
+            const codexSidebarHeader = () => (
+ <div data-slot="codex-sidebar-top" class="flex min-w-0 flex-1 items-center gap-2">
+ <div data-slot="codex-sidebar-brand">
+ <span>{language.t("codex.sidebar.brand")}</span>
+ <CodexIcon name="chevronDown" size={14} />
+ </div>
+ <div data-slot="codex-sidebar-actions">
+ <Tooltip placement="bottom" value={language.t("codex.sidebar.notifications")}>
+ <button
+ type="button"
+ data-slot="codex-sidebar-action"
+ aria-label={language.t("codex.sidebar.notifications")}
+ aria-disabled="true"
+ >
+ <CodexIcon name="bell" size={18} />
+ </button>
+ </Tooltip>
+ <Tooltip placement="bottom" value={language.t("command.session.search")}>
+ <button
+ type="button"
+ data-slot="codex-sidebar-action"
+ aria-label={language.t("command.session.search")}
+ onClick={() => command.trigger("sessions.search")}
+ >
+ <CodexIcon name="search" size={18} />
+ </button>
+ </Tooltip>
+ </div>
+ </div>
+)
 
-              return (
-                <SidebarAction
-                  action="vertical-tabs-settings"
-                  icon="settings-gear"
-                  label={language.t("sidebar.settings")}
-                  keybind={command.keybindParts("settings.open")}
-                  current={layout.route().type === "settings"}
-                  onClick={show}
-                />
-              )
-            }
-
-            const firstSidebarAction = () => (
-              <Show when={projectNavigation() || settings.appearance.navigationPrototype()} fallback={homeButton(true)}>
-                {newSessionButton()}
-              </Show>
-            )
-
-            const automationsButton = (vertical = false) => (
+const automationsButton = (vertical = false) => (
               <Show
                 when={vertical}
                 fallback={
@@ -1037,32 +1051,18 @@ export function Titlebar(props: { verticalTabs?: { mount?: HTMLElement } }) {
                                             <WindowsAppMenu command={command} platform={platform} />
                                           </div>
                                         </Show>
-                                        <Show when={actionInSidebarHeader()} fallback={<div class="flex-1" />}>
-                                          <div class="min-w-0 flex-1">{firstSidebarAction()}</div>
-                                        </Show>
-                                        <SidebarToggle handoff="out" />
+                                        {codexSidebarHeader()}
+<SidebarToggle handoff="out" />
                                       </div>
                                     </Show>
-                                    <div class="flex w-full shrink-0 flex-col gap-[3px]">
-                                      <Show when={!actionInSidebarHeader()}>{firstSidebarAction()}</Show>
-                                      <Show
-                                        when={settings.appearance.navigationPrototype()}
-                                        fallback={
-                                          <>
-                                            {searchButton(true)}
-                                            {automationsButton(true)}
-                                            <Show when={projectNavigation()} fallback={newSessionButton()}>
-                                              {settingsButton()}
-                                            </Show>
-                                          </>
-                                        }
-                                      >
-                                        {homeButton(true)}
-                                        {automationsButton(true)}
-                                        {settingsButton()}
-                                      </Show>
-                                    </div>
-                                    <Show
+                                    <div data-slot="codex-sidebar-nav" class="flex w-full shrink-0 flex-col gap-px">
+ {homeButton(true)}
+ {searchButton(true)}
+ {automationsButton(true)}
+ {newSessionButton()}
+</div>
+
+<Show
                                       when={isGroupedSidebarList()}
                                       fallback={<div class="h-4 w-full shrink-0" aria-hidden="true" />}
                                     >

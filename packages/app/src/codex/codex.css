@@ -4,7 +4,7 @@
 :root {
   color-scheme: dark !important;
 
-  --font-family-text: "OpenAI Sans", "Inter", system-ui, sans-serif !important;
+  --font-family-text: var(--font-family-sans) !important;
 
   --v2-background-bg-deep: #1c1c1c !important;
   --v2-background-bg-base: #181818 !important;
@@ -242,7 +242,7 @@ form.group\/composer > div.flex.h-11 {
   border: 0;
   background: transparent;
   color: #ececec;
-  font-family: var(--font-family-text);
+  font-family: inherit;
   font-size: 13.5px;
   line-height: 22px;
   letter-spacing: inherit;
@@ -291,3 +291,448 @@ form.group\/composer > div.flex.h-11 {
 :root { --session-header-height: 36px; }
 .session-header-layout { block-size: 36px !important; }
 .session-header-fade { top: 36px !important; }
+
+/* ==========================================================================
+   Codex shell: rail, sidebar, composer and floating menus.
+   ========================================================================== */
+
+/* ---- rail ---- */
+[data-slot="codex-rail"] {
+  padding: 10px 0 12px;
+  gap: 2px;
+}
+[data-slot="codex-rail"] [data-rail-button] {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  color: #b4b4b4;
+  transition: background-color 130ms ease, color 130ms ease;
+}
+[data-slot="codex-rail"] [data-rail-button]:hover {
+  background: rgba(255, 255, 255, .06);
+  color: #ececec;
+}
+[data-slot="codex-rail"] [data-rail-button][data-active] {
+  background: #2a2a2a;
+  color: #ffffff;
+}
+[data-slot="codex-rail"] [data-rail-button][aria-disabled="true"] {
+  color: #a8a8a8;
+}
+[data-slot="codex-rail"] [data-rail-button]:focus-visible {
+  outline: 2px solid rgba(99, 168, 248, .7);
+  outline-offset: 1px;
+}
+[data-slot="codex-rail"] svg {
+  width: 20px;
+  height: 20px;
+}
+[data-rail="separator"] {
+  width: 26px;
+  height: 1px;
+  margin: 6px 0;
+  background: #2d2d2d;
+}
+
+/* ---- sidebar header ---- */
+[data-slot="sidebar-header"] {
+  height: 48px !important;
+  padding: 12px 12px 0 14px !important;
+  align-items: center !important;
+  gap: 2px !important;
+}
+[data-slot="codex-sidebar-top"] {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  min-width: 0;
+  gap: 2px;
+}
+[data-slot="codex-sidebar-brand"] {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  padding: 2px 4px 2px 0;
+  color: #f2f2f2;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 24px;
+  letter-spacing: -0.5px;
+  white-space: nowrap;
+}
+[data-slot="codex-sidebar-brand"] svg {
+  width: 15px;
+  height: 15px;
+  margin-top: 3px;
+  color: #8f8f8f;
+}
+[data-slot="codex-sidebar-actions"] {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-inline-start: auto;
+}
+[data-slot="codex-sidebar-action"] {
+  width: 27px;
+  height: 27px;
+  display: grid;
+  place-items: center;
+  border-radius: 7px;
+  color: #b0b0b0;
+  transition: background-color 130ms ease, color 130ms ease;
+}
+[data-slot="codex-sidebar-action"]:hover {
+  background: rgba(255, 255, 255, .06);
+  color: #ececec;
+}
+[data-slot="codex-sidebar-action"]:focus-visible {
+  outline: 1px solid #63a8f8;
+  outline-offset: 1px;
+}
+[data-slot="codex-sidebar-action"] svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* ---- sidebar nav ---- */
+[data-slot="codex-sidebar-nav"] {
+  padding: 2px 6px 14px;
+  gap: 1px;
+}
+[data-titlebar-tab-action] {
+  height: 30px !important;
+  gap: 8px !important;
+  padding: 0 8px !important;
+  border-radius: 7px !important;
+  font-size: 13px !important;
+  font-weight: 400 !important;
+  letter-spacing: -0.04px;
+  color: #b4b4b4 !important;
+  transition: background-color 130ms ease, color 130ms ease;
+}
+[data-titlebar-tab-action] svg {
+  width: 17px;
+  height: 17px;
+  color: #9a9a9a;
+  transition: color 130ms ease;
+}
+[data-titlebar-tab-action]:hover {
+  background: rgba(255, 255, 255, .06) !important;
+  color: #f1f1f1 !important;
+}
+[data-titlebar-tab-action]:hover svg {
+  color: #d6d6d6;
+}
+[data-titlebar-tab-action][data-state="pressed"] {
+  background: #2a2a2a !important;
+  color: #ececec !important;
+}
+[data-titlebar-tab-action][data-state="pressed"] svg {
+  color: #ececec;
+}
+[data-titlebar-tab-action]:focus-visible {
+  outline: 1px solid #63a8f8;
+  outline-offset: -1px;
+}
+[data-action="vertical-tabs-new-session"] {
+  height: 32px !important;
+  color: #cecece !important;
+}
+[data-action="vertical-tabs-new-session"] svg {
+  color: #cecece;
+}
+
+/* ---- sidebar list ---- */
+[data-slot="sidebar-inbox-scroll"] {
+  padding: 0 6px 16px !important;
+  gap: 1px !important;
+}
+[data-slot="sidebar-inbox-section"] {
+  height: 20px !important;
+  margin: 18px 8px 8px !important;
+  padding: 0 !important;
+  gap: 6px !important;
+  color: #8d8d8d !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.04px;
+}
+[data-slot="sidebar-inbox-section"] svg {
+  width: 12px;
+  height: 12px;
+  color: #8d8d8d;
+}
+[data-slot="sidebar-project-group"] {
+  gap: 1px;
+}
+[data-slot="sidebar-project-group"] + [data-slot="sidebar-project-group"] {
+  margin-top: 8px;
+}
+[data-slot="sidebar-project-header"] {
+  height: 30px;
+  padding: 0 8px;
+  gap: 8px;
+  color: #a3a3a3;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.04px;
+}
+[data-slot="sidebar-project-header"] svg {
+  width: 16px;
+  height: 16px;
+  color: #8d8d8d;
+}
+[data-slot="sidebar-inbox-item"][data-variant="thread"] {
+  height: 34px !important;
+  padding-inline: 34px 8px !important;
+  border-radius: 7px !important;
+  color: #cfcfcf;
+  transition: background-color 130ms ease, color 130ms ease;
+}
+[data-slot="sidebar-inbox-item"][data-variant="thread"]:hover {
+  background: rgba(255, 255, 255, .06) !important;
+}
+[data-slot="sidebar-inbox-item"][data-state="active"] {
+  background: #2a2a2a !important;
+  color: #ececec !important;
+}
+[data-slot="sidebar-inbox-item"][data-variant="thread"] > span:first-child {
+  color: #cfcfcf;
+  font-weight: 400;
+}
+[data-slot="sidebar-inbox-item"][data-state="active"] > span:first-child {
+  color: #ececec !important;
+  font-weight: 500;
+}
+
+/* ---- home ---- */
+[data-slot="codex-new-session-title"],
+[data-slot="codex-home-title"] {
+  margin-top: 29px;
+  font-weight: 400;
+}
+[data-slot="codex-home-composer-box"] {
+  padding: 14px 12px 0 14px;
+  overflow: hidden;
+  transition: border-color 150ms ease, box-shadow 150ms ease, transform 160ms ease;
+}
+[data-slot="codex-home-composer-box"]:focus-within {
+  border-color: #63a8f8;
+  box-shadow:
+    0 0 0 1px rgba(99, 168, 248, .35),
+    0 0 0 4px rgba(99, 168, 248, .08),
+    0 10px 30px rgba(0, 0, 0, .35);
+}
+[data-slot="codex-home-composer"][data-sending] [data-slot="codex-home-composer-box"] {
+  transform: translateY(-3px);
+  border-color: #474747;
+  box-shadow: 0 16px 38px rgba(0, 0, 0, .42);
+}
+[data-slot="codex-home-composer-box"] textarea {
+  font-family: inherit;
+  scrollbar-gutter: stable;
+  padding-inline-end: var(--scrollbar-size, 0px);
+}
+[data-slot="codex-home-toolbar"] {
+  height: 44px;
+  margin: 12px -12px 0 -14px;
+  padding: 0 9px 0 10px;
+  gap: 8px;
+  background: #282828;
+  border-top: 1px solid rgba(255, 255, 255, .04);
+  border-radius: 0 0 25px 25px;
+}
+[data-slot="codex-home-chips"] {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+}
+[data-slot="codex-home-chip"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 8px;
+  color: #ededed;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 16px;
+  letter-spacing: -0.04px;
+  transition: background-color 130ms ease, color 130ms ease;
+}
+[data-slot="codex-home-chip"]:hover {
+  background: rgba(255, 255, 255, .07);
+  color: #ffffff;
+}
+[data-slot="codex-home-chip"]:focus-visible {
+  outline: 1px solid #63a8f8;
+  outline-offset: 1px;
+}
+[data-slot="codex-home-chip"]:disabled {
+  color: #8a8a8a;
+}
+[data-slot="codex-home-chip"] svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: #cfcfcf;
+}
+[data-slot="codex-home-chip"][data-kind="model"] > svg:first-child {
+  color: #924ff7;
+}
+[data-slot="codex-home-chip-label"] {
+  display: block;
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+[data-slot="codex-home-chip"] .codex-chip-chevron {
+  width: 14px;
+  height: 14px;
+  color: #8f8f8f;
+}
+[data-slot="codex-home-send"] {
+  transition: background-color 130ms ease, color 130ms ease, transform 130ms ease;
+}
+[data-slot="codex-home-send"]:not(:disabled):hover {
+  background: #3a5f92;
+  transform: translateY(-1px);
+}
+[data-slot="codex-home-send"][data-ready="true"] {
+  background: #2f6fd0;
+  color: #ffffff;
+}
+
+/* ---- home popovers ---- */
+.codex-popover[data-component="menu-v2-content"] {
+  min-width: 226px;
+  padding: 6px !important;
+  background: #2a2a2a !important;
+  border: 1px solid #343434;
+  border-radius: 12px !important;
+  box-shadow: 0 18px 46px rgba(0, 0, 0, .5), 0 2px 8px rgba(0, 0, 0, .35) !important;
+  transform-origin: bottom left;
+  animation: codex-popover-in 140ms cubic-bezier(.2, .7, .3, 1) backwards;
+}
+.codex-popover--models {
+  min-width: 248px;
+}
+[data-slot="codex-popover-heading"] {
+  height: 26px;
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  color: #8d8d8d;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+[data-slot="codex-popover-group"] {
+  height: 26px;
+  display: flex;
+  align-items: center;
+  padding: 4px 10px 0;
+  color: #8d8d8d;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: -0.04px;
+}
+.codex-popover [data-component="menu-v2-item"] {
+  height: 30px;
+  gap: 8px;
+  padding: 0 8px;
+  border-radius: 8px;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+.codex-popover [data-component="menu-v2-item"] svg {
+  width: 16px;
+  height: 16px;
+  color: #a3a3a3;
+}
+.codex-popover [data-component="menu-v2-item"][data-highlighted] {
+  background: #333333;
+}
+.codex-popover [data-slot="menu-v2-item-indicator"] {
+  width: 16px;
+  color: #cfcfcf;
+}
+
+/* ---- motion ---- */
+@keyframes codex-home-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes codex-popover-in {
+  from { opacity: 0; transform: translateY(4px) scale(.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes codex-message-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+[data-slot="codex-home-mark"] {
+  animation: codex-home-in 320ms cubic-bezier(.2, .7, .3, 1) 0ms backwards;
+}
+[data-slot="codex-home-title"] {
+  animation: codex-home-in 300ms cubic-bezier(.2, .7, .3, 1) 60ms backwards;
+}
+[data-slot="codex-home-composer"] {
+  animation: codex-home-in 280ms cubic-bezier(.2, .7, .3, 1) 110ms backwards;
+}
+[data-component="user-message"][data-pending] {
+  animation: codex-message-in 200ms cubic-bezier(.2, .7, .3, 1) backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="codex-home-mark"],
+  [data-slot="codex-home-title"],
+  [data-slot="codex-home-composer"],
+  [data-component="user-message"][data-pending],
+  .codex-popover[data-component="menu-v2-content"] {
+    animation: none !important;
+  }
+  [data-slot="codex-home-composer-box"],
+  [data-slot="codex-home-chip"],
+  [data-slot="codex-home-send"],
+  [data-slot="codex-rail"] [data-rail-button],
+  [data-slot="codex-sidebar-action"],
+  [data-titlebar-tab-action],
+  [data-slot="sidebar-inbox-item"],
+  .codex-popover [data-component="menu-v2-item"] {
+    transition: none !important;
+  }
+}
+
+/* The sidebar keeps the Codex width, so its content and peek share the same box. */
+[data-slot="vertical-tabs-sidebar"] {
+  --sidebar-peek-width: 288px !important;
+}
+
+/* Codex has no header collapse control; the rail stays put. */
+[data-slot="sidebar-header"] button[aria-controls="vertical-tabs-sidebar"] {
+  display: none !important;
+}
+
+/* A focus ring, not a recolor of the border. */
+[data-slot="codex-home-composer-box"]:focus-within {
+  border-color: #3a3a3a;
+  box-shadow:
+    0 0 0 1px rgba(99, 168, 248, .42),
+    0 0 0 3px rgba(99, 168, 248, .07),
+    0 10px 30px rgba(0, 0, 0, .35);
+}
+
+[data-slot="codex-home-mark"] {
+  background-color: #c4c4c4;
+}
+
+[data-titlebar-tab-action] svg,
+[data-slot="codex-sidebar-brand"] svg,
+[data-slot="codex-home-chip"] svg {
+  flex: none;
+}

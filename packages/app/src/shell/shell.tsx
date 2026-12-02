@@ -1,6 +1,7 @@
-import { Show, startTransition, Suspense, type ParentProps } from "solid-js"
+import { createEffect, on, onCleanup, Show, startTransition, Suspense, type ParentProps } from "solid-js"
 import { createStore } from "solid-js/store"
 import { createMediaQuery } from "@solid-primitives/media"
+import { useLocation } from "@solidjs/router"
 import { ResizeHandle } from "@opencode/ui/resize-handle"
 import { useDialog } from "@opencode/ui/context/dialog"
 import { prefersReducedMotion } from "@opencode/ui/motion"
@@ -44,6 +45,7 @@ export default function Layout(props: ParentProps) {
   const global = useGlobal()
   const servers = useServers()
   const tabs = useTabs()
+const location = useLocation()
   const mobile = createMediaQuery("(max-width: 767px)")
 
   createTipToasts()
@@ -62,7 +64,24 @@ export default function Layout(props: ParentProps) {
     tabsPanel: undefined,
   })
 
-  const verticalTabs = () => preferences.appearance.tabLayout() !== "horizontal" && !mobile()
+  let surfaceElement: HTMLElement | undefined
+let routeFade: Animation | undefined
+
+// A route arrives with a short fade, so the chrome stays put while the surface changes underneath it.
+createEffect(
+ on(
+ () => location.pathname,
+ () => {
+ if (!surfaceElement || prefersReducedMotion()) return
+ routeFade?.cancel()
+ routeFade = surfaceElement.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, easing: "ease-out" })
+ },
+ { defer: true },
+ ),
+)
+onCleanup(() => routeFade?.cancel())
+
+const verticalTabs = () => preferences.appearance.tabLayout() !== "horizontal" && !mobile()
 
   const organizedSidebar = () =>
     preferences.appearance.tabLayout() === "vertical" && preferences.general.sidebarOrganize() !== "list"
@@ -105,7 +124,9 @@ export default function Layout(props: ParentProps) {
 
     // Step the header action past the floating toggle until a dock carries the toggle to the header's end.
     if (peeking && peekAction === undefined)
-      peekAction = mount.querySelector<HTMLElement>('[data-slot="sidebar-header"][data-has-action] > :first-child')
+      peekAction =
+ mount.querySelector<HTMLElement>('[data-slot="sidebar-header"] [data-slot="codex-sidebar-top"]') ??
+ mount.querySelector<HTMLElement>('[data-slot="sidebar-header"][data-has-action] > :first-child')
 
     if (peekAction)
       peekAction.style.transform = peeking
@@ -312,6 +333,7 @@ export default function Layout(props: ParentProps) {
         </Show>
         {/* Size containment collapses percentage-height descendants in WebKit. */}
         <main
+ ref={(element) => (surfaceElement = element)}
           class="flex-1 min-h-0 min-w-0 overflow-x-hidden flex flex-col items-start contain-content"
           style={{
             "padding-top": bottomTitlebar() ? "env(safe-area-inset-top, 0px)" : "0px",
