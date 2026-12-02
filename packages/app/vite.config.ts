@@ -57,6 +57,9 @@ export default defineConfig({
     host: "0.0.0.0",
     allowedHosts: true,
     port: 3000,
+ // Atomic-save tools stage locked ".<name>.<id>.tmpdir" files beside the original; watching one
+ // throws EBUSY on Windows and kills the dev server.
+ watch: { ignored: ["**/.*.tmpdir/**"] },
   },
   build,
 })
