@@ -144,3 +144,45 @@ form.group\/composer > div.flex.h-11 {
   border-radius: 0 0 26px 26px;
   margin-top: 2px;
 }
+/* ---- trilho ---- */
+[data-slot="codex-rail"] {
+  flex: 0 0 52px;
+  width: 52px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 12px 0;
+  background: #1c1c1c;
+  border-inline-end: 1px solid #2e2e2e;
+}
+[data-slot="codex-rail"] [data-rail="mark"] {
+  width: 20px;
+  height: 20px;
+  margin-bottom: 12px;
+  background-color: #ececec;
+  -webkit-mask: url("../assets/codex/codex-mark.svg") center / contain no-repeat;
+  mask: url("../assets/codex/codex-mark.svg") center / contain no-repeat;
+}
+[data-slot="codex-rail"] [data-rail="spacer"] { flex: 1; }
+[data-slot="codex-rail"] button {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  color: #a3a3a3;
+  background: transparent;
+  transition: background-color .12s, color .12s;
+}
+[data-slot="codex-rail"] button:hover { background: #242424; color: #ececec; }
+[data-slot="codex-rail"] svg { width: 18px; height: 18px; }
+
+/* ---- sidebar ---- */
+[data-slot="vertical-tabs-sidebar"] {
+  width: 288px !important;
+  flex: 0 0 288px !important;
+  background: #1c1c1c !important;
+  border-radius: 0 !important;
+  border-inline-end: 1px solid #2e2e2e !important;
+}

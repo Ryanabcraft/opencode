@@ -5,6 +5,7 @@ import { ResizeHandle } from "@opencode/ui/resize-handle"
 import { useDialog } from "@opencode/ui/context/dialog"
 import { prefersReducedMotion } from "@opencode/ui/motion"
 import { Titlebar } from "@/shell/titlebar/titlebar"
+import { CodexRail } from "@/shell/codex-rail"
 import { usePlatform } from "@/runtime/platform/platform"
 import { ToastRegion } from "@/shell/notifications/toast"
 import { createTipToasts } from "@/tips/model"
@@ -245,6 +246,7 @@ export default function Layout(props: ParentProps) {
             data-tauri-drag-region
           />
         </Show>
+        <CodexRail />
         <Show when={verticalTabs()}>
           <aside
             id="vertical-tabs-sidebar"
