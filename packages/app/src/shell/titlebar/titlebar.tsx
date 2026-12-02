@@ -544,7 +544,6 @@ export function Titlebar(props: { verticalTabs?: { mount?: HTMLElement } }) {
                   </Menu.Trigger>
                   <Menu.Portal>
                     <Menu.Content class="codex-popover">
-                      <div data-slot="codex-popover-heading">{language.t("codex.composer.project")}</div>
                       <MenuScroll class="max-h-[min(18rem,40dvh)]" viewportClass="p-0.5">
                         <Menu.RadioGroup
                           value={currentBrandProject() ? brandKey(currentBrandProject()!) : ""}
@@ -554,7 +553,7 @@ export function Titlebar(props: { verticalTabs?: { mount?: HTMLElement } }) {
                             {(item) => (
                               <Menu.RadioItem value={brandKey(item)} closeOnSelect>
                                 <CodexIcon name="folder" size={16} />
-                                <span data-slot="codex-home-chip-label">{item.label}</span>
+                                <span class="truncate">{item.label}</span>
                               </Menu.RadioItem>
                             )}
                           </For>
@@ -564,16 +563,6 @@ export function Titlebar(props: { verticalTabs?: { mount?: HTMLElement } }) {
                   </Menu.Portal>
                 </Menu>
                 <div data-slot="codex-sidebar-actions">
-                  <Tooltip placement="bottom" value={language.t("codex.sidebar.notifications")}>
-                    <button
-                      type="button"
-                      data-slot="codex-sidebar-action"
-                      aria-label={language.t("codex.sidebar.notifications")}
-                      aria-disabled="true"
-                    >
-                      <CodexIcon name="bell" size={18} />
-                    </button>
-                  </Tooltip>
                   <Tooltip placement="bottom" value={language.t("command.session.search")}>
                     <button
                       type="button"

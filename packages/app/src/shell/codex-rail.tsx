@@ -3,6 +3,7 @@ import { Icon } from "@opencode/ui/icon"
 import { Tooltip } from "@opencode/ui/tooltip"
 import { CodexIcon, type CodexIconName } from "@/codex/icons"
 import { useLanguage } from "@/runtime/i18n/language"
+import { useSettingsSurface } from "@/settings/surface"
 import { useCommand } from "@/shell/commands/command"
 import { useLayout } from "@/shell/state/layout"
 
@@ -10,28 +11,39 @@ export function CodexRail() {
   const command = useCommand()
   const language = useLanguage()
   const layout = useLayout()
+  const settings = useSettingsSurface()
 
-  const items = (): { id: string; icon: CodexIconName; label: string; active: boolean; run?: () => void }[] => {
+  const items = (): { id: string; icon: CodexIconName; label: string; active: boolean; run: () => void }[] => {
     const route = layout.route().type
     return [
       {
         id: "home",
         icon: "home",
-        label: language.t("codex.rail.home"),
+        label: language.t("home.title"),
         active: route === "home",
         run: () => command.trigger("home.toggle"),
       },
       {
-        id: "chats",
-        icon: "chats",
-        label: language.t("codex.rail.chats"),
-        active: route === "session" || route === "draft",
+        id: "search",
+        icon: "search",
+        label: language.t("command.session.search"),
+        active: false,
         run: () => command.trigger("sessions.search"),
       },
-      { id: "tasks", icon: "tasks", label: language.t("codex.rail.tasks"), active: false },
-      { id: "library", icon: "library", label: language.t("codex.rail.library"), active: false },
-      { id: "explore", icon: "explore", label: language.t("codex.rail.explore"), active: false },
-      { id: "more", icon: "more", label: language.t("codex.rail.more"), active: false },
+      {
+        id: "automations",
+        icon: "clock",
+        label: language.t("automations.title"),
+        active: route === "automations",
+        run: () => command.trigger("automations.open"),
+      },
+      {
+        id: "new-session",
+        icon: "compose",
+        label: language.t("command.session.new"),
+        active: route === "draft",
+        run: () => command.trigger("tab.new"),
+      },
     ]
   }
 
@@ -46,26 +58,13 @@ export function CodexRail() {
               data-rail-id={item.id}
               data-active={item.active ? "" : undefined}
               aria-label={item.label}
-              aria-disabled={item.run ? undefined : "true"}
-              onClick={() => item.run?.()}
+              onClick={() => item.run()}
             >
               <CodexIcon name={item.icon} />
             </button>
           </Tooltip>
         )}
       </For>
-      <div data-rail="separator" />
-      <Tooltip placement="right" value={language.t("codex.rail.branches")}>
-        <button
-          type="button"
-          data-rail-button
-          data-rail-id="branches"
-          aria-label={language.t("codex.rail.branches")}
-          aria-disabled="true"
-        >
-          <CodexIcon name="branch" />
-        </button>
-      </Tooltip>
       <div data-rail="spacer" />
       <Tooltip placement="right" value={language.t("command.settings.open")}>
         <button
@@ -73,7 +72,7 @@ export function CodexRail() {
           data-rail-button
           data-rail-id="settings"
           aria-label={language.t("command.settings.open")}
-          onClick={() => command.trigger("settings.open")}
+          onClick={() => settings.open()}
         >
           <Icon name="settings-gear" />
         </button>
