@@ -110,24 +110,17 @@ body::selection { background: rgba(226, 85, 7, .32); }
 }
 [data-slot="wordmark-box"] > * { display: none !important; }
 
-/* Titulo do estado vazio (29px, -1.05px no original). Texto retirado da
-   propria localizacao pt-BR do app Codex (chave 509). */
-
-/* O titulo fica no wrapper porque a marca usa mask (que recorta os filhos). */
-div:has(> [data-slot="wordmark-box"]) { position: relative; margin-bottom: 86px; }
-div:has(> [data-slot="wordmark-box"])::after {
-  content: "O que você gostaria de criar?";
-  position: absolute;
-  top: calc(100% + 20px);
-  left: 50%;
-  transform: translateX(-50%);
-  width: max-content;
+/* Titulo do estado vazio (29px, -1.05px no original). Renderizado pela home e
+   pela pagina de nova sessao, entao acompanha o idioma do app. */
+[data-slot="codex-new-session-title"],
+[data-slot="codex-home-title"] {
+  margin: 20px 0 0;
   color: #ececec;
   font-size: 29px;
   font-weight: 600;
-  line-height: 1;
+  line-height: 34px;
   letter-spacing: -1.05px;
-  pointer-events: none;
+  text-align: center;
 }
 
 /* Composer: 736px de largura, raio 26, borda #3a3a3a. */
@@ -186,3 +179,115 @@ form.group\/composer > div.flex.h-11 {
   border-radius: 0 !important;
   border-inline-end: 1px solid #2e2e2e !important;
 }
+
+/* ---- home: marca e pergunta ao centro, composer na base ---- */
+[data-slot="codex-home"] {
+  align-items: center;
+  padding: 0 20px 18px;
+  background: #181818;
+}
+[data-slot="codex-home-hero"] {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding-top: 27px;
+}
+[data-slot="codex-home-mark"] {
+  width: 48px;
+  height: 48px;
+  background-color: #6e6e6e;
+  -webkit-mask: url("../assets/codex/codex-mark.svg") center / contain no-repeat;
+  mask: url("../assets/codex/codex-mark.svg") center / contain no-repeat;
+}
+[data-slot="codex-home-composer"] { width: 100%; max-width: 736px; margin: 0 auto; }
+[data-slot="codex-home-context"] {
+  display: flex;
+  align-items: center;
+  gap: 25px;
+  height: 40px;
+  margin: 0 12px;
+  padding: 0 14px;
+  background: #282828;
+  border-radius: 16px 16px 0 0;
+}
+[data-slot="codex-home-project"] {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #e4e4e4;
+  font-size: 13px;
+  font-weight: 500;
+}
+[data-slot="codex-home-project"] svg { width: 16px; height: 16px; color: #cfcfcf; }
+[data-slot="codex-home-project"] [data-slot="codex-home-project-chevron"] { width: 14px; height: 14px; color: #8d8d8d; }
+[data-slot="codex-home-project"]:hover { color: #fff; }
+[data-slot="codex-home-composer-box"] {
+  padding: 14px 14px 8px 12px;
+  background: #363636;
+  border: 1px solid #3a3a3a;
+  border-radius: 26px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .35);
+}
+[data-slot="codex-home-composer-box"] textarea {
+  display: block;
+  width: 100%;
+  height: 22px;
+  min-height: 22px;
+  max-height: 180px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #ececec;
+  font-family: var(--font-family-text);
+  font-size: 13.5px;
+  line-height: 22px;
+  letter-spacing: inherit;
+  resize: none;
+  overflow-y: auto;
+}
+[data-slot="codex-home-composer-box"] textarea::placeholder { color: #8a8a8a; opacity: 1; }
+[data-slot="codex-home-composer-box"] textarea:focus { outline: none; }
+[data-slot="codex-home-toolbar"] { display: flex; align-items: center; margin-top: 26px; }
+[data-slot="codex-home-send"] {
+  width: 28px;
+  height: 28px;
+  margin-left: auto;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #314e7d;
+  color: #c9ced6;
+}
+[data-slot="codex-home-send"] svg { width: 15px; height: 15px; }
+[data-slot="codex-home-send"][data-ready="true"] { background: #2f6fd0; color: #fff; }
+[data-slot="codex-home-send"]:disabled { cursor: default; }
+
+/* ---- sidebar agrupada por projeto ---- */
+[data-slot="sidebar-project-group"] { display: flex; flex-direction: column; }
+[data-slot="sidebar-project-header"] {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  padding: 0 8px;
+  color: #a3a3a3;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.04px;
+}
+[data-slot="sidebar-project-header"] svg { width: 16px; height: 16px; color: #8d8d8d; }
+/* A thread under a project is a plain 34px row, like Codex's nav rows. */
+[data-slot="sidebar-inbox-item"][data-variant="thread"] { height: 34px; }
+[data-slot="sidebar-inbox-item"][data-variant="thread"] > span:first-child {
+  color: #d1d1d1;
+  font-weight: 400;
+}
+
+/* ---- cabecalho de sessao na altura do Codex ---- */
+:root { --session-header-height: 36px; }
+.session-header-layout { block-size: 36px !important; }
+.session-header-fade { top: 36px !important; }

@@ -66,6 +66,7 @@ export function NewSessionView(props: {
   )
 
   const settings = useSettings()
+  const language = useLanguage()
 
   const [wordmark, setWordmark] = createSignal(createWordmarkState(false))
   const [logo, setLogo] = createSignal<HTMLDivElement>()
@@ -109,6 +110,7 @@ export function NewSessionView(props: {
               play
               sound={settings.sounds.interfaceEnabled}
             />
+            <h1 data-slot="codex-new-session-title">{language.t("home.start.title")}</h1>
             <div class="mt-8 flex flex-col gap-3">
               <div data-slot="new-session-composer" class="flex flex-col gap-1">
                 <div class="relative z-10">

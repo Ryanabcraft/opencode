@@ -717,6 +717,11 @@ export const dict = {
     "Hex lets you hold a key and speak your prompts. It runs on your computer and works in any app.",
   "tips.hex.install": "Install Hex",
   "home.workspaceTip": "Start next session in a new workspace to keep changes isolated",
+"home.start.title": "What would you like to build?",
+"home.start.placeholder": "Ask anything",
+"home.start.send": "Send",
+"home.start.noProjects": "No project",
+"sidebar.inbox.section.projects": "Projects",
 
   "session.tab.session": "Session",
   "session.tab.more": "More...",

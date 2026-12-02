@@ -207,6 +207,23 @@ export function SidebarInbox() {
     }
   })
 
+  // Codex lists threads under their project, so recent rows group by project.
+  const projectGroups = createMemo(() =>
+    [...sections().recent.reduce((groups, entry) => {
+      const project = entry.ctx.projects.forSession(entry.session)
+      const key = `${entry.server}\u0000${project?.id ?? entry.session.location.directory}`
+      const group = groups.get(key)
+      if (group) group.entries.push(entry)
+      else
+        groups.set(key, {
+          key,
+          label: displayName(project ?? { worktree: entry.session.location.directory }),
+          entries: [entry],
+        })
+      return groups
+    }, new Map<string, { key: string; label: string; entries: InboxEntry[] }>()).values()],
+  )
+
   const selectedWorking = createMemo(() => sections().working.find((entry) => inbox.selected(entry))?.key)
 
   // Collapsed, Working still shows the selected session, so the open session never drops out of the list.
@@ -360,7 +377,7 @@ export function SidebarInbox() {
 
   // Takes an accessor so only the For tracks the section. Reading it here would recreate the For, remounting every
   // row on any session change and resetting the list's scroll.
-  const rows = (list: () => InboxEntry[]) => (
+  const rows = (list: () => InboxEntry[], variant?: "thread") => (
     <For each={list().map((entry) => entry.key)}>
       {(key) => (
         <Show when={inbox.byKey().get(key)}>
@@ -371,6 +388,7 @@ export function SidebarInbox() {
                 onCleanup(() => rowRefs.get(key) === element && rowRefs.delete(key))
               }}
               focusKey={`inbox:${key}`}
+              variant={variant}
               project={entry().ctx.projects.forSession(entry().session)}
               directory={entry().session.location.directory}
               title={entry().session.title}
@@ -456,12 +474,30 @@ export function SidebarInbox() {
     {
       id: "recent",
       get label() {
-        return language.t("sidebar.inbox.section.recent")
+        return language.t("sidebar.inbox.section.projects")
       },
       get count() {
         return sections().recent.length
       },
-      rows: () => rows(() => sections().recent),
+      rows: () => (
+          <For each={projectGroups().map((group) => group.key)}>
+            {(key) => (
+              <Show when={projectGroups().find((group) => group.key === key)}>
+                {(group) => (
+                  <div data-slot="sidebar-project-group">
+                    <div data-slot="sidebar-project-header">
+                      <Icon name="folder" />
+                      <span dir="auto" class="min-w-0 truncate">
+                        {group().label}
+                      </span>
+                    </div>
+                    {rows(() => group().entries, "thread")}
+                  </div>
+                )}
+              </Show>
+            )}
+          </For>
+        ),
       more: () => (
         <Show when={sections().more}>
           <Button
@@ -962,6 +998,8 @@ export function InboxSessionCard(props: {
   onUnarchive: () => void
   onDelete: () => void
   actions?: JSX.Element
+  /** A single-line row under a project header, without the project and branch line of the card. */
+  variant?: "thread"
 }) {
   const language = useLanguage()
   const navigation = useContext(InboxNavigation)
@@ -990,6 +1028,38 @@ export function InboxSessionCard(props: {
     return seconds < 60 ? language.t("sidebar.inbox.time.now") : compact(seconds)
   }
 
+  const statusMark = () => (
+    <>
+      <Show when={status() !== "ready"}>
+        <span class="sr-only">{statusLabel(status())}</span>
+        <Show
+          when={status() === "working"}
+          fallback={
+            <span
+              aria-hidden="true"
+              class="size-[7px] shrink-0 rounded-full"
+              classList={{
+                "bg-v2-state-fg-warning": status() === "approval" || status() === "input",
+                "bg-v2-state-fg-danger": status() === "failed",
+                "bg-v2-background-bg-accent": status() === "done",
+              }}
+            />
+          }
+        >
+          <ActivityRing class="shrink-0 text-v2-icon-icon-muted" />
+        </Show>
+      </Show>
+      {/* Announce only the state, not each age update. */}
+      <Show when={age()}>
+        {(label) => (
+          <span aria-hidden={status() === "ready" ? undefined : "true"} class="text-v2-text-text-faint">
+            {label()}
+          </span>
+        )}
+      </Show>
+    </>
+  )
+
   return (
     <Menu.Context modal={false}>
       <Menu.Context.Trigger
@@ -1005,13 +1075,20 @@ export function InboxSessionCard(props: {
         onPointerDown={(event: PointerEvent) => event.stopPropagation()}
         data-status={status()}
         data-state={props.selected ? "active" : undefined}
-        class="group flex h-[54px] w-full shrink-0 flex-col gap-1.5 rounded-[6px] p-2 text-start hover:bg-v2-overlay-simple-overlay-hover focus-visible:-outline-offset-2 data-[state=active]:bg-v2-overlay-simple-overlay-pressed"
+        data-variant={props.variant}
+        class={props.variant === "thread"
+          ? "group flex h-[30px] w-full shrink-0 items-center gap-2 rounded-[6px] pe-2 ps-[34px] text-start hover:bg-v2-overlay-simple-overlay-hover focus-visible:-outline-offset-2 data-[state=active]:bg-v2-overlay-simple-overlay-pressed"
+          : "group flex h-[54px] w-full shrink-0 flex-col gap-1.5 rounded-[6px] p-2 text-start hover:bg-v2-overlay-simple-overlay-hover focus-visible:-outline-offset-2 data-[state=active]:bg-v2-overlay-simple-overlay-pressed"}
         classList={{
           "transition-opacity hover:opacity-100 focus-visible:opacity-100": !props.selected,
           "opacity-50": props.archived && !props.selected && !inboxWaiting(props),
         }}
         onClick={props.onOpen}
       >
+        <Show
+          when={props.variant === "thread"}
+          fallback={
+            <>
         <span class="flex h-4 w-full min-w-0 shrink-0 items-center gap-2">
           <span class="flex size-4 shrink-0 items-center justify-center">
             <SessionTabAvatarView project={props.project} directory={props.directory} unread={false} />
@@ -1052,36 +1129,20 @@ export function InboxSessionCard(props: {
               )}
             </Show>
           </span>
-          <span class="ms-auto flex shrink-0 items-center gap-1.5 text-[12px] tabular-nums">
-            <Show when={status() !== "ready"}>
-              <span class="sr-only">{statusLabel(status())}</span>
-              <Show
-                when={status() === "working"}
-                fallback={
-                  <span
-                    aria-hidden="true"
-                    class="size-[7px] shrink-0 rounded-full"
-                    classList={{
-                      "bg-v2-state-fg-warning": status() === "approval" || status() === "input",
-                      "bg-v2-state-fg-danger": status() === "failed",
-                      "bg-v2-background-bg-accent": status() === "done",
-                    }}
-                  />
-                }
-              >
-                <ActivityRing class="shrink-0 text-v2-icon-icon-muted" />
-              </Show>
-            </Show>
-            {/* Announce only the state, not each age update. */}
-            <Show when={age()}>
-              {(label) => (
-                <span aria-hidden={status() === "ready" ? undefined : "true"} class="text-v2-text-text-faint">
-                  {label()}
-                </span>
-              )}
-            </Show>
-          </span>
+          <span class="ms-auto flex shrink-0 items-center gap-1.5 text-[12px] tabular-nums">{statusMark()}</span>
         </span>
+            </>
+          }
+        >
+          <span dir="auto" class="min-w-0 flex-1 truncate text-[13px] leading-4 font-medium tracking-[-0.04px] text-v2-text-text-base">
+            {sessionTabTitle(props.title, language.t("session.tab.session"))}
+          </span>
+          <Show when={props.pinned}>
+            <Icon name="pin" class="shrink-0 text-v2-icon-icon-muted" />
+            <span class="sr-only">{language.t("sidebar.recent.pinned")}</span>
+          </Show>
+          <span class="ms-auto flex shrink-0 items-center gap-1.5 text-[12px] tabular-nums">{statusMark()}</span>
+        </Show>
       </Menu.Context.Trigger>
       <Menu.Context.Portal>
         <Menu.Context.Content>
